@@ -247,10 +247,15 @@ app.post('/api/video-info', async (req, res) => {
         let videoInfo;
         try {
             const info = await ytdl.getInfo(url);
+            const thumbnails = info.videoDetails.thumbnails;
+            const bestThumbnail = thumbnails && thumbnails.length > 0 
+                ? thumbnails[thumbnails.length - 1].url 
+                : getVideoThumbnail(videoId);
+
             videoInfo = {
                 id: videoId,
                 title: info.videoDetails.title,
-                thumbnail: getVideoThumbnail(videoId),
+                thumbnail: bestThumbnail,
                 duration: info.videoDetails.lengthSeconds,
                 author: info.videoDetails.author.name,
                 views: info.videoDetails.viewCount,
@@ -271,7 +276,7 @@ app.post('/api/video-info', async (req, res) => {
             videoInfo = {
                 id: videoId,
                 title: searchResult.title,
-                thumbnail: getVideoThumbnail(videoId),
+                thumbnail: searchResult.thumbnail || searchResult.image || getVideoThumbnail(videoId),
                 duration: searchResult.duration.toString(),
                 author: searchResult.author.name,
                 views: searchResult.views,

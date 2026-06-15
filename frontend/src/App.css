@@ -13,9 +13,11 @@ body {
 .app {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 32px 16px;
+  gap: 24px;
 }
 
 .container {
@@ -682,16 +684,313 @@ body {
   }
 }
 
-/* Tablet landscape and up */
-@media (min-width: 769px) and (max-width: 1024px) {
-  .container {
-    max-width: 650px;
-  }
-}
-
 /* Large desktop */
 @media (min-width: 1440px) {
   .container {
     max-width: 700px;
+  }
+}
+
+/* --- Added by Antigravity for Navigation, Apps Grid, Ads and Privacy Policy --- */
+
+/* Navigation Styling */
+.nav-tabs {
+  display: flex;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  padding: 6px;
+  border-radius: 12px;
+  margin-top: 15px;
+  gap: 8px;
+  width: max-content;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  position: relative;
+  z-index: 10;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-family: inherit;
+}
+
+.nav-btn:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.nav-btn.active {
+  color: #ff6b6b;
+  background: white;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Wide Container adjustment */
+.container.wide-container {
+  max-width: 960px;
+  transition: max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Developer Apps Styling */
+.apps-page-container {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.apps-header {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.apps-header h2 {
+  font-size: 24px;
+  color: #1f2937;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.apps-header p {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  padding-bottom: 10px;
+}
+
+.developer-app-card {
+  background: #f9fafb;
+  border: 2px solid #e8eaed;
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.developer-app-card:hover {
+  background: white;
+  border-color: #667eea;
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.12);
+}
+
+.developer-app-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.app-card-header-left {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.app-card-icon-wrapper {
+  background: white;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+
+.app-icon.text-emerald { color: #10b981; }
+.app-icon.text-blue { color: #3b82f6; }
+.app-icon.text-purple { color: #8b5cf6; }
+.app-icon.text-green { color: #22c55e; }
+.app-icon.text-orange { color: #f97316; }
+.app-icon.text-red { color: #ef4444; }
+
+.app-card-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-card-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9ca3af;
+  letter-spacing: 0.5px;
+}
+
+.developer-app-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.card-external-icon {
+  color: #9ca3af;
+  transition: color 0.2s;
+}
+
+.developer-app-card:hover .card-external-icon {
+  color: #667eea;
+}
+
+.developer-app-card-description {
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Privacy Policy Styling */
+.privacy-policy-container {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.privacy-header {
+  text-align: center;
+  margin-bottom: 30px;
+  border-bottom: 1px solid #e8eaed;
+  padding-bottom: 20px;
+}
+
+.privacy-title-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.privacy-title-group h1 {
+  font-size: 26px;
+  color: #1f2937;
+  font-weight: 750;
+  margin: 0;
+}
+
+.privacy-icon {
+  color: #ff6b6b;
+  width: 28px;
+  height: 28px;
+}
+
+.privacy-subtitle {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.privacy-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.privacy-section {
+  background: #fafbfc;
+  border: 1px solid #e8eaed;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.privacy-section h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-icon {
+  color: #667eea;
+  width: 18px;
+  height: 18px;
+}
+
+.privacy-section p {
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.privacy-list {
+  margin-top: 10px;
+  padding-left: 20px;
+}
+
+.privacy-list li {
+  color: #4b5563;
+  font-size: 14px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.privacy-list a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.privacy-list a:hover {
+  text-decoration: underline;
+}
+
+/* India Badge Footer Section */
+.india-badge-wrapper {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  justify-content: center;
+}
+
+.india-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f3f4f6;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.heart-icon {
+  color: #dc2626;
+  width: 14px;
+  height: 14px;
+}
+
+/* Responsive Grid styling adjustment */
+@media (max-width: 768px) {
+  .apps-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .privacy-section {
+    padding: 18px;
   }
 }

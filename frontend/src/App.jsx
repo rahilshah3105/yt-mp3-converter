@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Download, Youtube, Music, Loader, AlertCircle, Play } from 'lucide-react';
 import './App.css';
+import AdBanner from './components/AdBanner';
+import PrivacyPolicy from './components/PrivacyPolicy';
+import DeveloperApps from './components/DeveloperApps';
 
 // Get backend URL from environment variable or use localhost for development
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
@@ -20,6 +23,7 @@ function App() {
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
   const [step, setStep] = useState(1); // 1: input, 2: preview, 3: downloading
+  const [activeTab, setActiveTab] = useState('converter');
   const debounceTimer = useRef(null);
   const pollIntervalRef = useRef(null);
   const pollTimeoutRef = useRef(null);
@@ -222,152 +226,206 @@ function App() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const adsenseClientId = import.meta.env.VITE_ADSENSE_CLIENT_ID;
+  const adsenseTopSlot = import.meta.env.VITE_ADSENSE_TOP_SLOT;
+  const adsenseBottomSlot = import.meta.env.VITE_ADSENSE_BOTTOM_SLOT;
+
   return (
     <div className="app">
-      <div className="container">
+      {/* Top Banner Advertisement */}
+      <AdBanner
+        client={adsenseClientId}
+        slot={adsenseTopSlot}
+        mode="light"
+        className="top-ad"
+      />
+
+      <div className={`container ${activeTab !== 'converter' ? 'wide-container' : ''}`}>
         <div className="header">
           <div className="logo">
             <Youtube className="logo-icon" />
-            <span>YouTube to MP3</span>
+            <span>YTMint</span>
           </div>
           <div className="tagline">Download high-quality audio from YouTube</div>
+          
+          {/* Navigation Tabs */}
+          <div className="nav-tabs">
+            <button
+              onClick={() => setActiveTab('converter')}
+              className={`nav-btn ${activeTab === 'converter' ? 'active' : ''}`}
+            >
+              Converter
+            </button>
+            <button
+              onClick={() => setActiveTab('apps')}
+              className={`nav-btn ${activeTab === 'apps' ? 'active' : ''}`}
+            >
+              Apps
+            </button>
+            <button
+              onClick={() => setActiveTab('privacy')}
+              className={`nav-btn ${activeTab === 'privacy' ? 'active' : ''}`}
+            >
+              Privacy Policy
+            </button>
+          </div>
         </div>
 
         <div className="main-content">
-          {step === 1 && (
-            <div className="input-section">
-              <form onSubmit={handleSubmit} className="url-form">
-                <div className="input-group">
-                  <input
-                    type="url"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    onPaste={handlePaste}
-                    placeholder="Paste YouTube URL here..."
-                    className="url-input"
-                    required
-                  />
-                  <button 
-                    type="submit" 
-                    disabled={loading}
-                    className="submit-btn"
-                  >
-                    {loading ? <Loader className="spin" /> : 'Continue'}
-                  </button>
-                </div>
-              </form>
-              
-              {error && (
-                <div className="error-message">
-                  <AlertCircle size={18} />
-                  <span>{error}</span>
+          {activeTab === 'converter' && (
+            <>
+              {step === 1 && (
+                <div className="input-section">
+                  <form onSubmit={handleSubmit} className="url-form">
+                    <div className="input-group">
+                      <input
+                        type="url"
+                        value={url}
+                        onChange={(e) => setUrl(e.target.value)}
+                        onPaste={handlePaste}
+                        placeholder="Paste YouTube URL here..."
+                        className="url-input"
+                        required
+                      />
+                      <button 
+                        type="submit" 
+                        disabled={loading}
+                        className="submit-btn"
+                      >
+                        {loading ? <Loader className="spin" /> : 'Continue'}
+                      </button>
+                    </div>
+                  </form>
+                  
+                  {error && (
+                    <div className="error-message">
+                      <AlertCircle size={18} />
+                      <span>{error}</span>
+                    </div>
+                  )}
+
+                  <div className="features">
+                    <div className="feature">
+                      <Music size={20} />
+                      <span>High Quality MP3</span>
+                    </div>
+                    <div className="feature">
+                      <Download size={20} />
+                      <span>Fast Download</span>
+                    </div>
+                    <div className="feature">
+                      <Play size={20} />
+                      <span>No Registration</span>
+                    </div>
+                  </div>
                 </div>
               )}
 
-              <div className="features">
-                <div className="feature">
-                  <Music size={20} />
-                  <span>High Quality MP3</span>
-                </div>
-                <div className="feature">
-                  <Download size={20} />
-                  <span>Fast Download</span>
-                </div>
-                <div className="feature">
-                  <Play size={20} />
-                  <span>No Registration</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && videoInfo && (
-            <div className="preview-section">
-              <div className="video-preview">
-                <img 
-                  src={videoInfo.thumbnail} 
-                  alt={videoInfo.title}
-                  className="thumbnail"
-                />
-                <div className="video-details">
-                  <h3 className="video-title">{videoInfo.title}</h3>
-                  <div className="video-meta">
-                    <span>By: {videoInfo.author}</span>
-                    <span>
-                      Duration: {
-                        // Extract the part in parentheses, e.g., (11:47)
-                        videoInfo.duration.match(/\(([^)]+)\)/)
-                          ? videoInfo.duration.match(/\(([^)]+)\)/)[1]
-                          : videoInfo.duration
-                      }
-                    </span>
+              {step === 2 && videoInfo && (
+                <div className="preview-section">
+                  <div className="video-preview">
+                    <img 
+                      src={videoInfo.thumbnail} 
+                      alt={videoInfo.title}
+                      className="thumbnail"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = `https://i.ytimg.com/vi/${videoInfo.id}/hqdefault.jpg`;
+                      }}
+                    />
+                    <div className="video-details">
+                      <h3 className="video-title">{videoInfo.title}</h3>
+                      <div className="video-meta">
+                        <span>By: {videoInfo.author}</span>
+                        <span>
+                          Duration: {
+                            // Extract the part in parentheses, e.g., (11:47)
+                            videoInfo.duration.match(/\(([^)]+)\)/)
+                              ? videoInfo.duration.match(/\(([^)]+)\)/)[1]
+                              : videoInfo.duration
+                          }
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="format-selection">
-                <h4>Select Format:</h4>
-                <div className="format-options">
-                  {videoInfo.formats.map((format) => (
-                    <label key={format.id} className="format-option">
-                      <input
-                        type="radio"
-                        name="format"
-                        value={format.id}
-                        checked={selectedFormat === format.id}
-                        onChange={(e) => setSelectedFormat(e.target.value)}
-                      />
-                      <span>{format.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <button 
-                onClick={handleDownload}
-                disabled={downloading}
-                className="download-btn primary"
-              >
-                {downloading ? (
-                  <div className="disabled-btn">
-                    <Loader className="spin" />
-                    <span>Preparing download...</span>
+                  <div className="format-selection">
+                    <h4>Select Format:</h4>
+                    <div className="format-options">
+                      {videoInfo.formats.map((format) => (
+                        <label key={format.id} className="format-option">
+                          <input
+                            type="radio"
+                            name="format"
+                            value={format.id}
+                            checked={selectedFormat === format.id}
+                            onChange={(e) => setSelectedFormat(e.target.value)}
+                          />
+                          <span>{format.label}</span>
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                ) : (
-                  <>
-                    <Download size={18} />
-                    <span>Convert to MP3</span>
-                  </>
-                )}
-              </button>
 
-              <button 
-                onClick={() => {
-                  setUrl('');
-                  setVideoInfo(null);
-                  setError('');
-                  setStep(1);
-                }}
-                className="back-btn"
-              >
-                Convert another video
-              </button>
-            </div>
+                  <button 
+                    onClick={handleDownload}
+                    disabled={downloading}
+                    className="download-btn primary"
+                  >
+                    {downloading ? (
+                      <div className="disabled-btn">
+                        <Loader className="spin" />
+                        <span>Preparing download...</span>
+                      </div>
+                    ) : (
+                      <>
+                        <Download size={18} />
+                        <span>Convert to MP3</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      setUrl('');
+                      setVideoInfo(null);
+                      setError('');
+                      setStep(1);
+                    }}
+                    className="back-btn"
+                  >
+                    Convert another video
+                  </button>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="loading-section">
+                  <Loader className="spin large" />
+                  <h3>Converting your video...</h3>
+                  <p>This may take a few moments</p>
+                </div>
+              )}
+            </>
           )}
 
-          {step === 3 && (
-            <div className="loading-section">
-              <Loader className="spin large" />
-              <h3>Converting your video...</h3>
-              <p>This may take a few moments</p>
-            </div>
-          )}
+          {activeTab === 'apps' && <DeveloperApps />}
+          
+          {activeTab === 'privacy' && <PrivacyPolicy />}
         </div>
 
         <div className="footer">
-          <p>© 2026 YouTube to MP3 Converter. Free online tool.</p>
+          <p>© 2026 YTMint Converter. Free online tool.</p>
         </div>
       </div>
+
+      {/* Bottom Banner Advertisement */}
+      <AdBanner
+        client={adsenseClientId}
+        slot={adsenseBottomSlot}
+        mode="light"
+        className="bottom-ad"
+      />
     </div>
   );
 }
