@@ -3,7 +3,6 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
-const ytSearch = require('yt-search');
 const ytdl = require('ytdl-core');
 const ffmpeg = require('fluent-ffmpeg');
 const ffmpegPath = require('ffmpeg-static');
@@ -243,51 +242,31 @@ app.post('/api/video-info', async (req, res) => {
             return res.status(400).json({ error: 'Invalid YouTube URL' });
         }
 
-        // Try to get info with ytdl-core first
-        let videoInfo;
-        try {
-            const info = await ytdl.getInfo(url);
-            const thumbnails = info.videoDetails.thumbnails;
-            const bestThumbnail = thumbnails && thumbnails.length > 0 
-                ? thumbnails[thumbnails.length - 1].url 
-                : getVideoThumbnail(videoId);
+        const info = await ytdlp(url, {
+            dumpSingleJson: true,
+            skipDownload: true,
+            noWarnings: true,
+            noPlaylist: true
+        });
 
-            videoInfo = {
-                id: videoId,
-                title: info.videoDetails.title,
-                thumbnail: bestThumbnail,
-                duration: info.videoDetails.lengthSeconds,
-                author: info.videoDetails.author.name,
-                views: info.videoDetails.viewCount,
-                formats: [
-                    { id: 'mp3-320', label: 'MP3 320kbps', quality: '320kbps', type: 'audio' },
-                    { id: 'mp3-256', label: 'MP3 256kbps', quality: '256kbps', type: 'audio' },
-                    { id: 'mp3-128', label: 'MP3 128kbps', quality: '128kbps', type: 'audio' }
-                ]
-            };
-        } catch (ytdlError) {
-            console.log('ytdl-core failed, using yt-search fallback...');
-            // Fallback to yt-search
-            const searchResult = await ytSearch({ videoId });
-            if (!searchResult) {
-                return res.status(404).json({ error: 'Video not found' });
-            }
-
-            videoInfo = {
-                id: videoId,
-                title: searchResult.title,
-                thumbnail: searchResult.thumbnail || searchResult.image || getVideoThumbnail(videoId),
-                duration: searchResult.duration.toString(),
-                author: searchResult.author.name,
-                views: searchResult.views,
-                uploadDate: searchResult.uploadDate,
-                formats: [
-                    { id: 'mp3-320', label: 'MP3 320kbps', quality: '320kbps', type: 'audio' },
-                    { id: 'mp3-256', label: 'MP3 256kbps', quality: '256kbps', type: 'audio' },
-                    { id: 'mp3-128', label: 'MP3 128kbps', quality: '128kbps', type: 'audio' }
-                ]
-            };
+        if (!info || info.id !== videoId) {
+            return res.status(404).json({ error: 'Video not found' });
         }
+
+        const thumbnails = Array.isArray(info.thumbnails) ? info.thumbnails : [];
+        const videoInfo = {
+            id: videoId,
+            title: info.title,
+            thumbnail: info.thumbnail || thumbnails[thumbnails.length - 1]?.url || getVideoThumbnail(videoId),
+            duration: String(info.duration ?? ''),
+            author: info.uploader || info.channel || '',
+            views: info.view_count,
+            formats: [
+                { id: 'mp3-320', label: 'MP3 320kbps', quality: '320kbps', type: 'audio' },
+                { id: 'mp3-256', label: 'MP3 256kbps', quality: '256kbps', type: 'audio' },
+                { id: 'mp3-128', label: 'MP3 128kbps', quality: '128kbps', type: 'audio' }
+            ]
+        };
 
         res.json({
             success: true,
