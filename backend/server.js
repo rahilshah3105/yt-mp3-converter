@@ -10,8 +10,8 @@ const ytdlp = require('yt-dlp-exec');
 const fsPromises = require('fs/promises');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+const PORT = process.env.PORT || 5051;
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5211';
 
 // Set ffmpeg path
 if (ffmpegPath) {
@@ -25,8 +25,7 @@ if (ffmpegPath) {
 app.use(cors({
     origin: [
         'http://localhost:3000', 
-        'http://localhost:5173', 
-        'http://localhost:5174',
+        'http://localhost:5211',
         FRONTEND_URL
     ],
     credentials: true
@@ -182,6 +181,7 @@ async function downloadAudioWithYtDlp(youtubeUrl, outputPath, quality = '320') {
     try {
         console.log('📥 Executing yt-dlp with advanced options...');
         await ytdlp(youtubeUrl, {
+            jsRuntimes: `node:${process.execPath}`,
             extractAudio: true,
             audioFormat: 'mp3',
             postprocessorArgs: `ffmpeg:-b:a ${audioBitrate}k`,
@@ -194,14 +194,7 @@ async function downloadAudioWithYtDlp(youtubeUrl, outputPath, quality = '320') {
             socketTimeout: 30,
             retries: 2,
             fragmentRetries: 2,
-            addHeader: [
-                'User-Agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Accept:text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-                'Accept-Language:en-us,en;q=0.5',
-                'Sec-Fetch-Mode:navigate'
-            ],
             noCheckCertificates: true,
-            noCallHome: true,
         });
 
         console.log('✅ yt-dlp download complete');
@@ -243,6 +236,7 @@ app.post('/api/video-info', async (req, res) => {
         }
 
         const info = await ytdlp(url, {
+            jsRuntimes: `node:${process.execPath}`,
             dumpSingleJson: true,
             skipDownload: true,
             noWarnings: true,
