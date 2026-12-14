@@ -7,7 +7,7 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import DeveloperApps from './components/DeveloperApps';
 
 // Get backend URL from environment variable or use localhost for development
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '';
 
 // YouTube URL validation regex
 const isYouTubeURL = (url) => {

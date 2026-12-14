@@ -31,5 +31,5 @@ Set-Location ..
 Write-Host "🎉 Setup complete! You can now run the application:`n" -ForegroundColor Green
 Write-Host "Backend:  cd backend && npm start" -ForegroundColor Cyan
 Write-Host "Frontend: cd frontend && npm run dev`n" -ForegroundColor Cyan
-Write-Host "The frontend will be available at http://localhost:5173" -ForegroundColor Yellow
-Write-Host "The backend will be available at http://localhost:5000`n" -ForegroundColor Yellow
+Write-Host "The frontend will be available at http://localhost:5211" -ForegroundColor Yellow
+Write-Host "The backend will be available at http://localhost:5051`n" -ForegroundColor Yellow

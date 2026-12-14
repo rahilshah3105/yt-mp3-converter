@@ -74,15 +74,12 @@ npm install
 
 **Backend** - Create `backend/.env`:
 ```env
-PORT=5000
+PORT=5051
 NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
+FRONTEND_URL=http://localhost:5211
 ```
 
-**Frontend** - Create `frontend/.env`:
-```env
-VITE_BACKEND_URL=http://localhost:5000
-```
+The frontend uses the Vite `/api` proxy locally. Set `VITE_BACKEND_URL` only when connecting to a separately hosted backend.
 
 ## 🎯 Usage
 
@@ -95,14 +92,14 @@ npm start
 # or for development with auto-reload
 npm run dev
 ```
-The backend server will run on `http://localhost:5000`
+The backend server will run on `http://localhost:5051`
 
 #### Start Frontend Development Server
 ```bash
 cd frontend
 npm run dev
 ```
-The frontend will run on `http://localhost:5173`
+The frontend will run on `http://localhost:5211`
 
 ### Building for Production
 
@@ -235,20 +232,20 @@ Response:
 ### Backend Port
 Change the port in `backend/server.js`:
 ```javascript
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5051;
 ```
 
 ### Frontend API URL
 Update the API endpoint in `frontend/src/App.jsx` if your backend runs on a different port:
 ```javascript
-const response = await axios.post('http://localhost:5000/api/download', { ... });
+const response = await axios.post('http://localhost:5051/api/download', { ... });
 ```
 
 ### CORS Settings
 Modify allowed origins in `backend/server.js`:
 ```javascript
 app.use(cors({
-    origin: ['http://localhost:3000', 'http://localhost:5173'],
+    origin: ['http://localhost:3000', 'http://localhost:5211'],
     credentials: true
 }));
 ```
