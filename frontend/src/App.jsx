@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Download, Youtube, Music, Loader, AlertCircle, Play } from 'lucide-react';
+import { SuiteHub } from './mint-ui';
+import './mint-ui/mint.css';
 import './App.css';
 import AdBanner from './components/AdBanner';
 import PrivacyPolicy from './components/PrivacyPolicy';
-import DeveloperApps from './components/DeveloperApps';
 
 // Get backend URL from environment variable or use localhost for development
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '';
@@ -409,7 +410,15 @@ function App() {
             </>
           )}
 
-          {activeTab === 'apps' && <DeveloperApps />}
+          {activeTab === 'apps' && (
+            <SuiteHub
+              id="other-projects"
+              eyebrow="More projects"
+              title="Explore other projects"
+              intro="Discover the other projects in the suite."
+              exclude={['Youtube Downloader']}
+            />
+          )}
           
           {activeTab === 'privacy' && <PrivacyPolicy />}
         </div>
