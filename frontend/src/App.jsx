@@ -233,13 +233,14 @@ function App() {
 
   return (
     <div className="app">
-      {/* Top Banner Advertisement */}
+      {/* Top Banner Advertisement — temporarily disabled
       <AdBanner
         client={adsenseClientId}
         slot={adsenseTopSlot}
         mode="light"
         className="top-ad"
       />
+      */}
 
       <div className={`container ${activeTab !== 'converter' ? 'wide-container' : ''}`}>
         <div className="header">
@@ -428,13 +429,14 @@ function App() {
         </div>
       </div>
 
-      {/* Bottom Banner Advertisement */}
+      {/* Bottom Banner Advertisement — temporarily disabled
       <AdBanner
         client={adsenseClientId}
         slot={adsenseBottomSlot}
         mode="light"
         className="bottom-ad"
       />
+      */}
     </div>
   );
 }
