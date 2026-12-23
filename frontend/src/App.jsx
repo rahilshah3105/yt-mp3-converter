@@ -270,6 +270,15 @@ function App() {
             >
               Privacy Policy
             </button>
+            <a
+              href="https://mintkit.onrender.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-btn"
+              style={{ textDecoration: 'none' }}
+            >
+              ToolTrove ↗
+            </a>
           </div>
         </div>
 
@@ -425,7 +434,12 @@ function App() {
         </div>
 
         <div className="footer">
-          <p>© 2026 YTMint Converter. Free online tool.</p>
+          <p>
+            &copy; {new Date().getFullYear()} YTMint Converter · Part of{' '}
+            <a href="https://mintkit.onrender.com/" target="_blank" rel="noopener noreferrer">
+              ToolTrove
+            </a>
+          </p>
         </div>
       </div>
 
